@@ -1,0 +1,8 @@
+{
+  "name": "orderbot",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "dev": "vercel dev" },
+  "dependencies": { "@neondatabase/serverless": "^1.0.2" }
+}
