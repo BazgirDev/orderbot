@@ -22,7 +22,7 @@ const commands = [
   ['orderbot', 'ربات سفارش‌گیر'], ['process', 'مراحل همکاری'],
   ['delivery', 'زمان تحویل و پشتیبانی'], ['platforms', 'تلگرام و بله'],
   ['request', 'ثبت درخواست پروژه'], ['help', 'راهنمای ربات'],
-  ['cancel', 'لغو درخواست']
+  ['cancel', 'لغو درخواست'], ['myid', 'نمایش شناسه چت من']
 ];
 
 const steps = [
@@ -141,6 +141,7 @@ async function handle(sql, update) {
     return send(chatId, 'ثبت درخواست لغو شد.', menu);
   }
   if (command === 'request') return beginRequest(sql, chatId);
+  if (command === 'myid') return send(chatId, `شناسه چت شما: ${chatId}`);
   if (commands.some(([name]) => name === command)) return show(chatId, command);
   const active = await sql`SELECT 1 FROM conversations WHERE chat_id = ${chatId}`;
   if (active.length) return continueRequest(sql, chatId, message.from?.username, text);

@@ -7,3 +7,7 @@ orderbot.stderr.log
 node_modules/
 .vercel/
 .env.*
+
+.vercel
+.env*
+.webhook-secret
