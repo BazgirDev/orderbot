@@ -171,12 +171,18 @@ async function listRequests(sql, chatId, page = 1) {
   if (!isAdmin(chatId)) return;
   const currentPage = Math.min(Math.max(Number(page) || 1, 1), 1000);
   const offset = (currentPage - 1) * 10;
-  const rows = await sql`SELECT id, name, username, platform, need,
+  const rows = await sql`SELECT id, name, username, platform, need, contact, source,
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS created_on
-    FROM inquiries ORDER BY id DESC LIMIT 10 OFFSET ${offset}`;
+    FROM (
+      SELECT id, name, username, platform, need, contact, 'ربات'::text AS source, created_at FROM inquiries
+      UNION ALL
+      SELECT id, name, NULL::text AS username, platform, description AS need,
+        contact, 'سایت'::text AS source, created_at FROM website_inquiries
+    ) AS all_inquiries
+    ORDER BY created_at DESC LIMIT 10 OFFSET ${offset}`;
   if (!rows.length) return send(chatId, 'در این صفحه درخواستی ثبت نشده است.', adminMenu);
   const lines = rows.map(row =>
-    `#${row.id} | ${short(row.name, 35)} | ${short(row.platform, 25)}\n${short(row.need, 140)}\n@${row.username || 'بدون نام‌کاربری'} · ${row.created_on}`);
+    `${row.source} #${row.id} | ${short(row.name, 35)} | ${short(row.platform, 25)}\n${short(row.need, 140)}\nارتباط: ${short(row.contact, 55)}${row.username ? ` · @${row.username}` : ''} · ${row.created_on}`);
   return send(chatId, `📥 درخواست‌ها — صفحه ${currentPage}\n\n${lines.join('\n\n')}\n\nبرای صفحه بعد: /requests ${currentPage + 1}`, adminMenu);
 }
 
